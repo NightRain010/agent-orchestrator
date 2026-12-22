@@ -76,7 +76,7 @@ func sessionSearchRoots(stateDir string) (sessionsearch.TranscriptRoots, error) 
 		CodexSessions:  filepath.Join(codexHome, "sessions"),
 		CodexArchived:  filepath.Join(codexHome, "archived_sessions"),
 		OpenCodeData:   dataHome,
-		OpenCodeV2Data: filepath.Join(dataHome, "opencode-v2-home"),
+		OpenCodeV2Data: dataHome,
 		AOStateDir:     stateDir,
 	}, nil
 }

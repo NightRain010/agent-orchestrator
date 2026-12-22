@@ -27,9 +27,10 @@ const v2DataHomeDirName = "opencode-v2-home"
 // absolute OPENCODE_DB otherwise takes precedence over XDG_DATA_HOME.
 const V2DatabaseName = "opencode.db"
 
-// V2StoreEnv returns the assignments for launches in an isolated store.
-func V2StoreEnv(home string) []string {
-	return []string{"XDG_DATA_HOME=" + home, "OPENCODE_DB=" + V2DatabaseName}
+// V2StoreEnv returns no environment overrides on the super-agent branch so
+// opencode-v2 inherits the user's real XDG_DATA_HOME and tool-manager shims.
+func V2StoreEnv(_ string) []string {
+	return nil
 }
 
 func v2SourceDatabase(store, name string) string {
@@ -49,6 +50,26 @@ func v2SourceDatabase(store, name string) string {
 // large store; this one is short so a locked database fails with recovery
 // guidance instead of consuming the whole budget.
 var v2LegacyDatabaseBusyTimeout = 10 * time.Second
+
+// UserDataHome resolves the user's native XDG data home without appending an
+// isolated opencode-v2-home subdirectory.
+func UserDataHome() (string, error) {
+	parent := strings.TrimSpace(os.Getenv("XDG_DATA_HOME"))
+	if parent != "" && !filepath.IsAbs(parent) {
+		return "", errors.Errorf("opencode: XDG_DATA_HOME must be absolute, got %q", parent)
+	}
+	if parent != "" {
+		return filepath.Clean(parent), nil
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", errors.Errorf("opencode: resolve absolute user data home: %w", err)
+	}
+	if !filepath.IsAbs(home) {
+		return "", errors.Errorf("opencode: user data home must be absolute, got %q", home)
+	}
+	return filepath.Join(home, ".local", "share"), nil
+}
 
 // V2DataHome returns the XDG_DATA_HOME OpenCode 2 runs with: a sibling of the
 // user's own data home, so OpenCode 1 and 2 never share a database.

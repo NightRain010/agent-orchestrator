@@ -283,7 +283,7 @@ func openCodeCatalogPath() (string, error) {
 // sessions run with. OpenCode 2 never writes OpenCode's models.json: it caches
 // its models.dev catalog in this database's kv table instead.
 func openCodeV2CatalogPath() (string, error) {
-	home, err := opencode.V2DataHome()
+	home, err := opencode.UserDataHome()
 	if err != nil {
 		return "", err
 	}

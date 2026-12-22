@@ -466,7 +466,7 @@ func AuthStoreFingerprint(ctx context.Context) string {
 	if ctx.Err() != nil {
 		return ""
 	}
-	home, err := opencode.V2DataHome()
+	home, err := opencode.UserDataHome()
 	if err != nil {
 		return ""
 	}
